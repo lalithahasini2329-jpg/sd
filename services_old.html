@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Services - {{ boutique.name }}{% endblock %}
+{% block content %}
+<section style="padding: 120px 20px 60px; background: var(--gradient-light);">
+    <div class="container">
+        <h1 class="text-gradient" style="text-align: center; margin-bottom: 1rem;">Our Services</h1>
+        <p style="text-align: center; font-size: 1.2rem; color: var(--brown-medium); margin-bottom: 3rem;">
+            Premium custom tailoring with YOUR design choices
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem;">
+            {% for service in services %}
+            <div class="card" id="{{ service.id }}" style="padding: 2rem;">
+                <h2 style="font-family: 'Cinzel', serif; color: var(--brown-dark); margin-bottom: 1rem;">{{ service.name }}</h2>
+                <p style="font-size: 1.5rem; color: var(--gold-primary); font-weight: 700; margin-bottom: 0.5rem;">{{ service.price }}</p>
+                <p style="color: var(--brown-medium); margin-bottom: 1.5rem;">⏱️ {{ service.time }}</p>
+                <p style="margin-bottom: 1.5rem;">{{ service.description }}</p>
+                <h4 style="margin-bottom: 0.8rem;">Features:</h4>
+                <ul style="margin-bottom: 1.5rem;">
+                    {% for feature in service.features %}
+                    <li>{{ feature }}</li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('contact') }}?service={{ service.id }}" class="btn btn-primary btn-full">Contact for This Service</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

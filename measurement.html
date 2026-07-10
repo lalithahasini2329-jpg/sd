@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% block title %}Complete Measurements - {{ boutique.name }}{% endblock %}
+{% block content %}
+<style>
+.measurement-hero{padding:120px 20px 60px;background:linear-gradient(135deg,var(--cream) 0%,var(--cream-light) 100%);text-align:center}
+.measurement-form{max-width:1200px;margin:3rem auto;background:white;padding:3rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);border-top:4px solid var(--gold-primary)}
+.section-header{background:var(--gradient-gold);color:white;padding:1rem 1.5rem;border-radius:var(--radius-md);margin:2rem 0 1.5rem;font-family:'Cinzel',serif;font-size:1.2rem}
+.measurement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.measurement-item{position:relative}
+.measurement-label{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;font-weight:500}
+.info-icon{cursor:help;color:var(--gold-primary);font-size:0.9rem}
+.dress-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1rem;margin-bottom:2rem}
+.dress-type-card{padding:1rem;border:2px solid var(--gold-pale);border-radius:var(--radius-md);cursor:pointer;text-align:center;transition:all var(--transition-base)}
+.dress-type-card:hover{border-color:var(--gold-primary);background:var(--gradient-light);transform:translateY(-2px)}
+.dress-type-card.selected{border-color:var(--gold-primary);background:var(--gradient-gold);color:white;box-shadow:var(--shadow-lg)}
+.dress-type-card input{display:none}
+.upload-area{border:2px dashed var(--gold-pale);border-radius:var(--radius-md);padding:2rem;text-align:center;cursor:pointer;transition:all var(--transition-base);margin-top:1rem}
+.upload-area:hover{border-color:var(--gold-primary);background:var(--gradient-light)}
+.upload-area.dragover{border-color:var(--gold-primary);background:var(--gradient-gold);color:white}
+.image-preview{max-width:200px;margin:1rem auto;border-radius:var(--radius-md);box-shadow:var(--shadow-md)}
+.required{color:red}
+.category-badge{display:inline-block;padding:0.3rem 0.8rem;background:var(--gradient-mixed);color:white;border-radius:var(--radius-sm);font-size:0.85rem;margin-left:0.5rem}
+.unit-indicator{color:var(--brown-medium);font-size:0.9rem;margin-left:0.3rem}
+</style>
+
+<section class="measurement-hero">
+<div class="container">
+<h1 class="text-gradient">Complete Measurements Form</h1>
+<p style="font-size:1.2rem;color:var(--brown-medium);margin-top:1rem">
+Professional measurement system for perfect fitting
+</p>
+</div>
+</section>
+
+<section style="padding:2rem 0 4rem">
+<div class="measurement-form">
+
+<form method="POST" enctype="multipart/form-data" id="measurementForm">
+
+<!-- SECTION 1: Customer Details -->
+<div class="section-header">
+📋 Customer Information
+</div>
+<div class="measurement-grid">
+<div class="form-group">
+<label class="measurement-label">Full Name <span class="required">*</span></label>
+<input type="text" name="customer_name" class="form-input" value="{{ session.customer_name if session.customer_name else '' }}" required>
+</div>
+<div class="form-group">
+<label class="measurement-label">Phone Number <span class="required">*</span></label>
+<input type="tel" name="phone" class="form-input" pattern="[0-9]{10}" required placeholder="10-digit number">
+</div>
+<div class="form-group">
+<label class="measurement-label">Order ID</label>
+<input type="text" name="order_id" class="form-input" placeholder="e.g., ORD12345">
+</div>
+</div>
+
+<!-- SECTION 2: Select Dress Type -->
+<div class="section-header">
+👗 Select Dress Type <span class="required">*</span>
+</div>
+<div class="dress-types">
+<label class="dress-type-card">
+<input type="radio" name="dress_type" value="blouse" required>
+<div style="font-size:2rem;margin-bottom:0.5rem">👚</div>
+<div>Blouse</div>
+</label>
+<label class="dress-type-card">
+<input type="radio" name="dress_type" value="long_frock" required>
+<div style="font-size:2rem;margin-bottom:0.5rem">👗</div>
+<div>Long Frock</div>
+</label>
+<label class="dress-type-card">
+<input type="radio" name="dress_type" value="bridal" required>
+<div style="font-size:2rem;margin-bottom:0.5rem">👰</div>
+<div>Bridal</div>
+</label>
+<label class="dress-type-card">
+<input type="radio" name="dress_type" value="kids" required>
+<div style="font-size:2rem;margin-bottom:0.5rem">👶</div>
+<div>Kids</div>
+</label>
+<label class="dress-type-card">
+<input type="radio" name="dress_type" value="lehenga" required>
+<div style="font-size:2rem;margin-bottom:0.5rem">🎀</div>
+<div>Lehenga</div>
+</label>
+<label class="dress-type-card">
+<input type="radio" name="dress_type" value="anarkali" required>
+<div style="font-size:2rem;margin-bottom:0.5rem">💃</div>
+<div>Anarkali</div>
+</label>
+<label class="dress-type-card">
+<input type="radio" name="dress_type" value="kurti" required>
+<div style="font-size:2rem;margin-bottom:0.5rem">🧥</div>
+<div>Kurti</div>
+</label>
+<label class="dress-type-card">
+<input type="radio" name="dress_type" value="skirt" required>
+<div style="font-size:2rem;margin-bottom:0.5rem">👖</div>
+<div>Skirt</div>
+</label>
+</div>
+
+<!-- SECTION 3: Upper Body Measurements -->
+<div class="section-header">
+📐 Upper Body Measurements <span class="category-badge">All in inches</span>
+</div>
+<div class="measurement-grid">
+<div class="measurement-item">
+<label class="measurement-label">
+Bust / Chest <span class="info-icon" title="Around fullest part of chest">ℹ️</span>
+</label>
+<input type="number" name="bust" class="form-input" step="0.5" placeholder="36">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Upper Bust <span class="info-icon" title="Above bust, below underarm">ℹ️</span>
+</label>
+<input type="number" name="upper_bust" class="form-input" step="0.5" placeholder="34">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Under Bust <span class="info-icon" title="Below bust line">ℹ️</span>
+</label>
+<input type="number" name="under_bust" class="form-input" step="0.5" placeholder="32">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Waist <span class="info-icon" title="Natural waistline">ℹ️</span>
+</label>
+<input type="number" name="waist" class="form-input" step="0.5" placeholder="30">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Shoulder Width <span class="info-icon" title="Shoulder to shoulder">ℹ️</span>
+</label>
+<input type="number" name="shoulder_width" class="form-input" step="0.5" placeholder="14">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Across Front <span class="info-icon" title="Front shoulder to shoulder">ℹ️</span>
+</label>
+<input type="number" name="across_front" class="form-input" step="0.5" placeholder="13">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Across Back <span class="info-icon" title="Back shoulder to shoulder">ℹ️</span>
+</label>
+<input type="number" name="across_back" class="form-input" step="0.5" placeholder="14">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Armhole <span class="info-icon" title="Around arm opening">ℹ️</span>
+</label>
+<input type="number" name="armhole" class="form-input" step="0.5" placeholder="16">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Sleeve Length <span class="info-icon" title="Shoulder to wrist">ℹ️</span>
+</label>
+<input type="number" name="sleeve_length" class="form-input" step="0.5" placeholder="18">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Sleeve Round <span class="info-icon" title="Around upper arm">ℹ️</span>
+</label>
+<input type="number" name="sleeve_round" class="form-input" step="0.5" placeholder="12">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Elbow Round <span class="info-icon" title="Around elbow">ℹ️</span>
+</label>
+<input type="number" name="elbow_round" class="form-input" step="0.5" placeholder="10">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Wrist Round <span class="info-icon" title="Around wrist">ℹ️</span>
+</label>
+<input type="number" name="wrist_round" class="form-input" step="0.5" placeholder="6">
+</div>
+</div>
+
+<!-- SECTION 4: Neck & Design Measurements -->
+<div class="section-header">
+📐 Neck & Design Measurements
+</div>
+<div class="measurement-grid">
+<div class="measurement-item">
+<label class="measurement-label">
+Neck Round <span class="info-icon" title="Around base of neck">ℹ️</span>
+</label>
+<input type="number" name="neck_round" class="form-input" step="0.5" placeholder="14">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Front Neck Depth <span class="info-icon" title="From collar bone down">ℹ️</span>
+</label>
+<input type="number" name="front_neck_depth" class="form-input" step="0.5" placeholder="8">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Back Neck Depth <span class="info-icon" title="From back neck down">ℹ️</span>
+</label>
+<input type="number" name="back_neck_depth" class="form-input" step="0.5" placeholder="4">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Collar Size <span class="info-icon" title="Collar measurement">ℹ️</span>
+</label>
+<input type="number" name="collar_size" class="form-input" step="0.5" placeholder="15">
+</div>
+</div>
+
+<!-- SECTION 5: Lower Body Measurements -->
+<div class="section-header">
+📐 Lower Body Measurements
+</div>
+<div class="measurement-grid">
+<div class="measurement-item">
+<label class="measurement-label">
+Hip <span class="info-icon" title="Around fullest part of hips">ℹ️</span>
+</label>
+<input type="number" name="hip" class="form-input" step="0.5" placeholder="38">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Waist to Hip Length <span class="info-icon" title="From waist to hip">ℹ️</span>
+</label>
+<input type="number" name="waist_to_hip" class="form-input" step="0.5" placeholder="8">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Thigh Round <span class="info-icon" title="Around thigh">ℹ️</span>
+</label>
+<input type="number" name="thigh_round" class="form-input" step="0.5" placeholder="20">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Knee Length <span class="info-icon" title="Waist to knee">ℹ️</span>
+</label>
+<input type="number" name="knee_length" class="form-input" step="0.5" placeholder="22">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Calf Round <span class="info-icon" title="Around calf">ℹ️</span>
+</label>
+<input type="number" name="calf_round" class="form-input" step="0.5" placeholder="14">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Ankle Round <span class="info-icon" title="Around ankle">ℹ️</span>
+</label>
+<input type="number" name="ankle_round" class="form-input" step="0.5" placeholder="9">
+</div>
+</div>
+
+<!-- SECTION 6: Full Length Measurements -->
+<div class="section-header">
+📐 Full Length Measurements
+</div>
+<div class="measurement-grid">
+<div class="measurement-item">
+<label class="measurement-label">
+Dress Length <span class="info-icon" title="Shoulder to hem">ℹ️</span>
+</label>
+<input type="number" name="dress_length" class="form-input" step="0.5" placeholder="52">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Top Length <span class="info-icon" title="Shoulder to end of top">ℹ️</span>
+</label>
+<input type="number" name="top_length" class="form-input" step="0.5" placeholder="24">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Blouse Length <span class="info-icon" title="Shoulder to blouse end">ℹ️</span>
+</label>
+<input type="number" name="blouse_length" class="form-input" step="0.5" placeholder="15">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Skirt Length <span class="info-icon" title="Waist to skirt hem">ℹ️</span>
+</label>
+<input type="number" name="skirt_length" class="form-input" step="0.5" placeholder="40">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Lehenga Length <span class="info-icon" title="Waist to lehenga hem">ℹ️</span>
+</label>
+<input type="number" name="lehenga_length" class="form-input" step="0.5" placeholder="42">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Kurti Length <span class="info-icon" title="Shoulder to kurti end">ℹ️</span>
+</label>
+<input type="number" name="kurti_length" class="form-input" step="0.5" placeholder="36">
+</div>
+</div>
+
+<!-- SECTION 7: Additional Custom Measurements -->
+<div class="section-header">
+📐 Additional Custom Measurements
+</div>
+<div class="measurement-grid">
+<div class="measurement-item">
+<label class="measurement-label">
+Slit Length <span class="info-icon" title="Length of slit if needed">ℹ️</span>
+</label>
+<input type="number" name="slit_length" class="form-input" step="0.5" placeholder="10">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Flare (Gher) <span class="info-icon" title="Amount of flare">ℹ️</span>
+</label>
+<input type="number" name="flare" class="form-input" step="0.5" placeholder="60">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Margin Allowance <span class="info-icon" title="Extra margin for stitching">ℹ️</span>
+</label>
+<input type="number" name="margin" class="form-input" step="0.5" placeholder="0.5">
+</div>
+<div class="measurement-item">
+<label class="measurement-label">
+Lining Length <span class="info-icon" title="Length of lining">ℹ️</span>
+</label>
+<input type="number" name="lining_length" class="form-input" step="0.5" placeholder="50">
+</div>
+</div>
+
+<!-- SECTION 8: Design Notes -->
+<div class="section-header">
+📝 Design Notes & Special Instructions
+</div>
+<div class="form-group">
+<label class="measurement-label">Special Requirements / Customization Details</label>
+<textarea name="notes" class="form-textarea" rows="5" placeholder="Example: 
+- Sleeveless design with princess cut
+- Boat neck preferred  
+- Add pockets
+- Extra fitting at waist
+- Heavy work on sleeves
+- Prefer soft cotton lining
+"></textarea>
+<small style="color:var(--brown-medium)">Be specific about design preferences, fabric choices, fitting style, embellishment details, etc.</small>
+</div>
+
+<!-- SECTION 9: Upload Reference Image -->
+<div class="section-header">
+📷 Upload Design Reference (Optional)
+</div>
+<div class="upload-area" id="uploadArea">
+<input type="file" name="design_image" id="designImage" accept="image/*" style="display:none">
+<div id="uploadText">
+<div style="font-size:3rem;margin-bottom:1rem">📷</div>
+<p style="font-size:1.1rem;margin-bottom:0.5rem">Click to upload or drag & drop</p>
+<p style="font-size:0.9rem;color:var(--brown-medium)">Upload design image, reference photo, or pattern</p>
+<p style="font-size:0.85rem;color:var(--brown-medium);margin-top:0.5rem">Supported: JPG, PNG, JPEG (Max 5MB)</p>
+</div>
+<img id="imagePreview" class="image-preview" style="display:none">
+</div>
+
+<!-- Submit Button -->
+<div style="margin-top:3rem;text-align:center;padding:2rem;background:var(--gradient-light);border-radius:var(--radius-lg)">
+<h3 style="margin-bottom:1rem;font-family:'Cinzel',serif">Ready to Submit?</h3>
+<p style="margin-bottom:2rem;color:var(--brown-medium)">
+Please review all measurements carefully before submitting
+</p>
+<button type="submit" class="btn btn-primary btn-large" style="min-width:350px;font-size:1.2rem;padding:1.2rem">
+💾 Save All Measurements
+</button>
+<p style="margin-top:1rem;color:var(--brown-medium);font-size:0.9rem">
+✓ Your measurements will be saved securely<br>
+✓ Our tailor will review for accuracy<br>
+✓ You can update anytime from your dashboard
+</p>
+</div>
+
+</form>
+</div>
+</section>
+
+<script>
+// Dress type selection
+document.querySelectorAll('.dress-type-card').forEach(card => {
+card.addEventListener('click', function() {
+document.querySelectorAll('.dress-type-card').forEach(c => c.classList.remove('selected'));
+this.classList.add('selected');
+this.querySelector('input').checked = true;
+});
+});
+
+// Image upload
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('designImage');
+const imagePreview = document.getElementById('imagePreview');
+const uploadText = document.getElementById('uploadText');
+
+uploadArea.addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', function(e) {
+const file = e.target.files[0];
+if (file && file.type.startsWith('image/')) {
+if (file.size > 5 * 1024 * 1024) {
+alert('File size must be less than 5MB');
+return;
+}
+const reader = new FileReader();
+reader.onload = function(e) {
+imagePreview.src = e.target.result;
+imagePreview.style.display = 'block';
+uploadText.style.display = 'none';
+};
+reader.readAsDataURL(file);
+}
+});
+
+// Drag and drop
+uploadArea.addEventListener('dragover', (e) => {
+e.preventDefault();
+uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+e.preventDefault();
+uploadArea.classList.remove('dragover');
+const file = e.dataTransfer.files[0];
+if (file && file.type.startsWith('image/')) {
+if (file.size > 5 * 1024 * 1024) {
+alert('File size must be less than 5MB');
+return;
+}
+fileInput.files = e.dataTransfer.files;
+const reader = new FileReader();
+reader.onload = function(e) {
+imagePreview.src = e.target.result;
+imagePreview.style.display = 'block';
+uploadText.style.display = 'none';
+};
+reader.readAsDataURL(file);
+}
+});
+
+// Phone validation
+document.querySelector('input[name="phone"]').addEventListener('input', function(e) {
+this.value = this.value.replace(/[^0-9]/g, '');
+});
+
+// Form validation
+document.getElementById('measurementForm').addEventListener('submit', function(e) {
+const dressType = document.querySelector('input[name="dress_type"]:checked');
+if (!dressType) {
+e.preventDefault();
+alert('Please select a dress type');
+return false;
+}
+});
+</script>
+{% endblock %}

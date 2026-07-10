@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Contact & Booking - {{ boutique.name }}{% endblock %}
+{% block content %}
+<style>
+.contact-hero{padding:120px 20px 60px;background:linear-gradient(135deg,var(--cream) 0%,var(--cream-light) 100%);text-align:center}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem}
+.info-card{background:white;padding:2rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);margin-bottom:1.5rem}
+.info-icon{font-size:2rem;margin-bottom:1rem;color:var(--gold-primary)}
+.booking-form{background:white;padding:2.5rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);border-top:4px solid var(--gold-primary)}
+.form-section{margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--gold-pale)}
+.form-section:last-child{border-bottom:none}
+.section-title{font-family:'Cinzel',serif;color:var(--brown-dark);margin-bottom:1rem;font-size:1.3rem}
+.service-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-top:1rem}
+.service-option{padding:1rem;border:2px solid var(--gold-pale);border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition-base);text-align:center}
+.service-option:hover{border-color:var(--gold-primary);background:var(--gradient-light)}
+.service-option.selected{border-color:var(--gold-primary);background:var(--gradient-gold);color:white}
+.service-option input[type="radio"]{display:none}
+.service-name{font-weight:600;margin-bottom:0.3rem}
+.service-price{font-size:0.9rem;color:var(--gold-primary)}
+.service-option.selected .service-price{color:white}
+.datetime-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.required{color:red}
+@media (max-width:968px){.contact-grid,.datetime-grid{grid-template-columns:1fr}}
+</style>
+
+<section class="contact-hero">
+<div class="container">
+<h1 class="text-gradient">Contact & Booking</h1>
+<p style="font-size:1.2rem;color:var(--brown-medium);margin-top:1rem">
+Book your appointment or send us a message
+</p>
+</div>
+</section>
+
+<section style="padding:4rem 0">
+<div class="container">
+<div class="contact-grid">
+
+<!-- Left Side - Contact Info -->
+<div>
+<h2 style="font-family:'Cinzel',serif;margin-bottom:2rem">Get In Touch</h2>
+
+<div class="info-card">
+<div class="info-icon">📍</div>
+<h3 style="margin-bottom:0.5rem">Visit Us</h3>
+<p>{{ boutique.address }}</p>
+</div>
+
+<div class="info-card">
+<div class="info-icon">📞</div>
+<h3 style="margin-bottom:0.5rem">Call Us</h3>
+<p><a href="tel:{{ boutique.phone }}" style="color:var(--gold-primary);font-size:1.2rem">{{ boutique.phone }}</a></p>
+</div>
+
+<div class="info-card">
+<div class="info-icon">💬</div>
+<h3 style="margin-bottom:0.5rem">WhatsApp</h3>
+<p><a href="https://wa.me/91{{ boutique.whatsapp }}" style="color:var(--gold-primary);font-size:1.2rem">{{ boutique.whatsapp }}</a></p>
+</div>
+
+<div class="info-card">
+<div class="info-icon">📧</div>
+<h3 style="margin-bottom:0.5rem">Email</h3>
+<p><a href="mailto:{{ boutique.email }}" style="color:var(--gold-primary)">{{ boutique.email }}</a></p>
+</div>
+
+<div class="info-card">
+<div class="info-icon">⏰</div>
+<h3 style="margin-bottom:0.5rem">Working Hours</h3>
+<p>{{ boutique.working_hours }}</p>
+</div>
+
+<div class="info-card">
+<div class="info-icon">📱</div>
+<h3 style="margin-bottom:0.5rem">Follow Us</h3>
+<p><a href="https://instagram.com/{{ boutique.instagram }}" style="color:var(--gold-primary)">{{ boutique.instagram }}</a></p>
+</div>
+</div>
+
+<!-- Right Side - Booking Form -->
+<div>
+<div class="booking-form">
+<h2 style="font-family:'Cinzel',serif;margin-bottom:1.5rem;text-align:center">Book Your Appointment</h2>
+
+<form method="POST" id="bookingForm" onsubmit="return validateForm()">
+
+<!-- Section 1: Select Service -->
+<div class="form-section">
+<h3 class="section-title">1. Select Service <span class="required">*</span></h3>
+<div class="service-grid">
+{% for service in services %}
+<label class="service-option">
+<input type="radio" name="service" value="{{ service.name }}" required>
+<div class="service-name">{{ service.name }}</div>
+<div class="service-price">{{ service.price }}</div>
+<small style="font-size:0.8rem">{{ service.time }}</small>
+</label>
+{% endfor %}
+</div>
+<span id="serviceError" class="error-message" style="color:red;display:none;margin-top:0.5rem">Please select a service</span>
+</div>
+
+<!-- Section 2: Your Details -->
+<div class="form-section">
+<h3 class="section-title">2. Your Details <span class="required">*</span></h3>
+<div class="form-group">
+<label>Full Name <span class="required">*</span></label>
+<input type="text" name="name" class="form-input" required placeholder="Enter your full name">
+</div>
+<div class="form-group">
+<label>Phone Number <span class="required">*</span></label>
+<input type="tel" name="phone" class="form-input" required pattern="[0-9]{10}" placeholder="10-digit mobile number">
+<small style="color:var(--brown-medium)">We'll call you to confirm the appointment</small>
+</div>
+<div class="form-group">
+<label>Email Address</label>
+<input type="email" name="email" class="form-input" placeholder="your.email@example.com (optional)">
+</div>
+</div>
+
+<!-- Section 3: Preferred Date & Time -->
+<div class="form-section">
+<h3 class="section-title">3. Preferred Date & Time <span class="required">*</span></h3>
+<div class="datetime-grid">
+<div class="form-group">
+<label>Preferred Date <span class="required">*</span></label>
+<input type="date" name="date" class="form-input" required id="appointmentDate">
+</div>
+<div class="form-group">
+<label>Preferred Time <span class="required">*</span></label>
+<select name="time" class="form-select" required>
+<option value="">Select Time</option>
+<option value="10:00 AM">10:00 AM</option>
+<option value="10:30 AM">10:30 AM</option>
+<option value="11:00 AM">11:00 AM</option>
+<option value="11:30 AM">11:30 AM</option>
+<option value="12:00 PM">12:00 PM</option>
+<option value="12:30 PM">12:30 PM</option>
+<option value="2:00 PM">2:00 PM</option>
+<option value="2:30 PM">2:30 PM</option>
+<option value="3:00 PM">3:00 PM</option>
+<option value="3:30 PM">3:30 PM</option>
+<option value="4:00 PM">4:00 PM</option>
+<option value="4:30 PM">4:30 PM</option>
+<option value="5:00 PM">5:00 PM</option>
+<option value="5:30 PM">5:30 PM</option>
+<option value="6:00 PM">6:00 PM</option>
+<option value="6:30 PM">6:30 PM</option>
+<option value="7:00 PM">7:00 PM</option>
+<option value="7:30 PM">7:30 PM</option>
+<option value="8:00 PM">8:00 PM</option>
+</select>
+<small style="color:var(--brown-medium)">Mon-Sat: 10AM-9PM, Sun: 10AM-2PM</small>
+</div>
+</div>
+</div>
+
+<!-- Section 4: Additional Details -->
+<div class="form-section">
+<h3 class="section-title">4. Additional Details / Special Requirements</h3>
+<div class="form-group">
+<label>Your Message</label>
+<textarea name="message" class="form-textarea" rows="4" placeholder="Tell us about your requirements, preferred design, fabric, or any special requests..."></textarea>
+<small style="color:var(--brown-medium)">Optional - Help us serve you better</small>
+</div>
+</div>
+
+<!-- Submit Button -->
+<button type="submit" class="btn btn-primary btn-full btn-large" style="font-size:1.1rem;padding:1rem">
+📅 Book Appointment
+</button>
+
+<p style="text-align:center;margin-top:1rem;color:var(--brown-medium);font-size:0.9rem">
+We'll call you within 24 hours to confirm your appointment
+</p>
+</form>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<script>
+// Set minimum date to today
+document.getElementById('appointmentDate').min = new Date().toISOString().split('T')[0];
+
+// Service selection - visual feedback
+document.querySelectorAll('.service-option').forEach(option => {
+option.addEventListener('click', function() {
+document.querySelectorAll('.service-option').forEach(opt => opt.classList.remove('selected'));
+this.classList.add('selected');
+this.querySelector('input[type="radio"]').checked = true;
+document.getElementById('serviceError').style.display = 'none';
+});
+});
+
+// Form validation
+function validateForm() {
+const service = document.querySelector('input[name="service"]:checked');
+const name = document.querySelector('input[name="name"]').value.trim();
+const phone = document.querySelector('input[name="phone"]').value.trim();
+const date = document.querySelector('input[name="date"]').value;
+const time = document.querySelector('select[name="time"]').value;
+
+// Service validation
+if (!service) {
+document.getElementById('serviceError').style.display = 'block';
+document.querySelector('.service-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+return false;
+}
+
+// Name validation
+if (name.length < 3) {
+alert('Please enter your full name (at least 3 characters)');
+return false;
+}
+
+// Phone validation
+if (!/^[0-9]{10}$/.test(phone)) {
+alert('Please enter a valid 10-digit phone number');
+return false;
+}
+
+// Date validation
+if (!date) {
+alert('Please select your preferred date');
+return false;
+}
+
+const selectedDate = new Date(date);
+const today = new Date();
+today.setHours(0,0,0,0);
+
+if (selectedDate < today) {
+alert('Please select a date from today onwards');
+return false;
+}
+
+// Time validation
+if (!time) {
+alert('Please select your preferred time');
+return false;
+}
+
+return true;
+}
+
+// Phone number - only digits
+document.querySelector('input[name="phone"]').addEventListener('input', function(e) {
+this.value = this.value.replace(/[^0-9]/g, '');
+});
+</script>
+{% endblock %}

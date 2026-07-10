@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Services - {{ boutique.name }}{% endblock %}
+{% block content %}
+<style>
+.services-hero{padding:120px 20px 60px;background:var(--gradient-light);text-align:center}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2rem;margin-top:3rem}
+.service-card{background:white;border-radius:var(--radius-lg);padding:2rem;box-shadow:var(--shadow-md);transition:all var(--transition-base);border-top:4px solid var(--gold-primary)}
+.service-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.service-name{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--brown-dark);margin-bottom:1rem}
+.service-price{font-size:1.8rem;color:var(--gold-primary);font-weight:700;margin-bottom:0.5rem}
+.service-time{color:var(--brown-medium);margin-bottom:1rem}
+</style>
+
+<section class="services-hero">
+<div class="container">
+<h1 class="text-gradient">Our Services</h1>
+<p style="font-size:1.2rem;color:var(--brown-medium);margin-top:1rem">Premium custom tailoring with YOUR design choices</p>
+</div>
+</section>
+
+<section style="padding:4rem 0">
+<div class="container">
+<h2 class="section-title">Complete Tailoring Services</h2>
+<p class="section-subtitle">From bridal wear to everyday outfits - we do it all</p>
+
+<div class="services-grid">
+{% for service in services %}
+<div class="service-card" id="{{ service.id }}">
+<h2 class="service-name">{{ service.name }}</h2>
+<p class="service-price">{{ service.price }}</p>
+<p class="service-time">⏱️ {{ service.time }}</p>
+<p style="margin-bottom:1.5rem">{{ service.description }}</p>
+<h4 style="margin-bottom:0.8rem">Features:</h4>
+<ul style="margin-bottom:1.5rem">
+{% for feature in service.features %}
+<li>{{ feature }}</li>
+{% endfor %}
+</ul>
+<a href="{{ url_for('contact') }}" class="btn btn-primary btn-full">Contact for This Service</a>
+</div>
+{% endfor %}
+</div>
+</div>
+</section>
+
+<section style="padding:4rem 0;background:var(--gradient-light)">
+<div class="container">
+<h2 class="section-title">Why Choose Us?</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem;margin-top:3rem">
+<div class="card" style="padding:2rem;text-align:center">
+<div style="font-size:3rem;margin-bottom:1rem">✨</div>
+<h3 style="font-family:'Cinzel',serif">Expert Craftsmanship</h3>
+<p>7 years of experience in designer tailoring</p>
+</div>
+<div class="card" style="padding:2rem;text-align:center">
+<div style="font-size:3rem;margin-bottom:1rem">🎨</div>
+<h3 style="font-family:'Cinzel',serif">Custom Designs</h3>
+<p>You choose the design, we create it perfectly</p>
+</div>
+<div class="card" style="padding:2rem;text-align:center">
+<div style="font-size:3rem;margin-bottom:1rem">⏰</div>
+<h3 style="font-family:'Cinzel',serif">On-Time Delivery</h3>
+<p>We respect your deadlines</p>
+</div>
+<div class="card" style="padding:2rem;text-align:center">
+<div style="font-size:3rem;margin-bottom:1rem">💰</div>
+<h3 style="font-family:'Cinzel',serif">Fair Pricing</h3>
+<p>Quality work at reasonable prices</p>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding:4rem 0;background:var(--gradient-mixed);text-align:center;color:white">
+<div class="container">
+<h2 style="font-size:2.5rem;margin-bottom:1rem">Ready to Get Started?</h2>
+<p style="font-size:1.2rem;margin-bottom:2rem">Contact us today for your custom tailoring needs!</p>
+<div>
+<a href="{{ url_for('contact') }}" class="btn btn-primary" style="background:white;color:var(--brown-dark)">Contact Us Now</a>
+<a href="https://wa.me/91{{ boutique.whatsapp }}" class="btn btn-secondary" style="border-color:white;color:white;margin-left:1rem">WhatsApp Us</a>
+</div>
+</div>
+</section>
+{% endblock %}

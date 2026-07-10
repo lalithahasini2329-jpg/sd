@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Order Status - {{ boutique.name }}{% endblock %}
+{% block content %}
+<section style="padding: 120px 20px 60px;">
+    <div class="container" style="max-width: 800px;">
+        <h1 class="text-gradient">Order #{{ order.id }}</h1>
+        <div class="card" style="padding: 3rem; margin-top: 2rem;">
+            <h2>{{ order.service }}</h2>
+            <div style="margin: 3rem 0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <div style="text-align: center;">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: {% if order.measurement_done %}var(--gold-primary){% else %}#ddd{% endif %}; margin: 0 auto 0.5rem;"></div>
+                        <p>Measurement</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: {% if order.cutting_done %}var(--gold-primary){% else %}#ddd{% endif %}; margin: 0 auto 0.5rem;"></div>
+                        <p>Cutting</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: {% if order.stitching_done %}var(--gold-primary){% else %}#ddd{% endif %}; margin: 0 auto 0.5rem;"></div>
+                        <p>Stitching</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: {% if order.trial_done %}var(--gold-primary){% else %}#ddd{% endif %}; margin: 0 auto 0.5rem;"></div>
+                        <p>Trial</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 50px; height: 50px; border-radius: 50%; background: {% if order.ready %}var(--gold-primary){% else %}#ddd{% endif %}; margin: 0 auto 0.5rem;"></div>
+                        <p>Ready</p>
+                    </div>
+                </div>
+            </div>
+            {% if order.delivery_date %}
+            <p><strong>Estimated Delivery:</strong> {{ order.delivery_date }}</p>
+            {% endif %}
+            <div style="margin-top: 2rem;">
+                <a href="{{ url_for('customer_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+                <a href="{{ url_for('contact') }}" class="btn btn-outline">Contact Us</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
